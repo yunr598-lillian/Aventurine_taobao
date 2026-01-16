@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interastral Mall - Aventurine's Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        [v-cloak] { display: none; }
+        body { background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .mobile-container { width: 375px; height: 700px; background-color: #f5f5f5; border-radius: 20px; overflow: hidden; position: relative; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); display: flex; flex-direction: column; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Aventurine Theme Colors */
+        .text-gold { color: #D4AF37; }
+        .bg-gold { background-color: #D4AF37; }
+        .border-gold { border-color: #D4AF37; }
+        
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        
+        .slide-up-enter-active, .slide-up-leave-active { transition: transform 0.3s ease; }
+        .slide-up-enter-from, .slide-up-leave-to { transform: translateY(100%); }
+    </style>
+</head>
+<body>
+
+<div id="app" v-cloak class="mobile-container">
+    <!-- Top Bar -->
+    <div class="bg-[#1c1a17] p-4 text-white flex items-center justify-between sticky top-0 z-10 border-b border-[#D4AF37]/30">
+        <div class="font-bold text-lg tracking-wider text-[#D4AF37]">IPC·Mall</div>
+        <div class="text-xs text-gray-400">信用点余额: ∞</div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 overflow-y-auto bg-gray-100 scrollbar-hide pb-16">
+        
+        <!-- Tab: Home -->
+        <div v-if="currentTab === 'home'">
+          <!-- Search Bar -->
+          <div class="p-3 bg-white sticky top-0 z-10">
+          <div class="bg-gray-100 rounded-full px-4 py-2 text-sm text-gray-500 flex items-center">
+          🔍 <span class="ml-2">要想生活过得去，就得买点...</span>
+          </div>
+          </div>
+
+          <!-- Search History (Aventurine's Style) -->
+          <div class="p-3 bg-white mt-2">
+          <div class="text-xs text-gray-400 mb-2 flex justify-between">
+          <span>搜索发现</span>
+          <span>🗑️</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+          <span v-for="(item, index) in searchHistory" :key="index" 
+          @click="showReaction(item.reaction)"
+          class="bg-gray-100 px-3 py-1 rounded-full text-xs text-gray-600 cursor-pointer hover:bg-[#D4AF37]/10 transition">
+          {{ item.text }}
+          </span>
+          </div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="p-2 grid grid-cols-2 gap-2 mt-2">
+          <div v-for="(item, index) in recommendations" :key="index" 
+          @click="showReaction(item.reaction)"
+          class="bg-white rounded-lg p-3 shadow-sm active:scale-95 transition-transform cursor-pointer">
+          <div class="text-4xl mb-2 text-center h-20 flex items-center justify-center">{{ item.emoji }}</div>
+          <div class="text-sm font-medium text-gray-800 line-clamp-2 h-10">{{ item.name }}</div>
+          <div class="mt-2 flex items-center justify-between">
+          <span class="text-[#D4AF37] font-bold text-sm">IPC {{ item.price }}</span>
+          <span class="text-[10px] text-gray-400">{{ item.sales }}人付款</span>
+          </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Tab: Cart -->
+        <div v-if="currentTab === 'cart'" class="p-3">
+          <h2 class="text-lg font-bold mb-4 text-gray-800">购物车 ({{ cartItems.length }})</h2>
+          <div v-for="(item, index) in cartItems" :key="index" class="bg-white rounded-lg p-3 mb-3 shadow-sm flex gap-3">
+          <div class="w-20 h-20 bg-gray-50 rounded-md flex items-center justify-center text-3xl">{{ item.emoji }}</div>
+          <div class="flex-1 flex flex-col justify-between">
+          <div class="text-sm font-medium text-gray-800">{{ item.name }}</div>
+          <div class="flex justify-between items-end">
+          <span class="text-[#D4AF37] font-bold">IPC {{ item.price }}</span>
+          <button @click="showReaction(item.removeReaction)" class="text-xs text-red-400 border border-red-200 px-2 py-1 rounded">移出</button>
+          </div>
+          </div>
+          </div>
+          
+          <!-- Checkout Bar -->
+          <div class="bg-white p-4 rounded-lg mt-4 shadow-sm border border-[#D4AF37]/20">
+          <div class="flex justify-between items-center mb-4">
+          <span class="text-gray-600">合计:</span>
+          <span class="text-xl font-bold text-[#D4AF37]">IPC 999,999,999+</span>
+          </div>
+          <button @click="showReaction(checkoutReaction)" class="w-full bg-[#1c1a17] text-[#D4AF37] py-3 rounded-lg font-bold shadow-lg active:scale-95 transition-transform">
+          全额付款 (公司报销)
+          </button>
+          </div>
+        </div>
+
+        <!-- Tab: Secret History -->
+        <div v-if="currentTab === 'history'" class="p-3">
+          <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-800">足迹</h2>
+          <span class="text-xs text-gray-400 px-2 py-1 bg-gray-200 rounded">仅仅可见</span>
+          </div>
+          
+          <div class="space-y-3">
+          <div v-for="(item, index) in historyItems" :key="index" 
+          @click="showReaction(item.reaction)"
+          class="bg-white rounded-lg p-3 shadow-sm flex items-center gap-4 cursor-pointer hover:bg-gray-50 transition">
+          <div class="text-2xl w-10 text-center">{{ item.emoji }}</div>
+          <div class="flex-1">
+          <div class="text-sm text-gray-800">{{ item.name }}</div>
+          <div class="text-xs text-gray-400 mt-1">浏览时间: {{ item.time }}</div>
+          </div>
+          <div class="text-[#D4AF37]">➔</div>
+          </div>
+          </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bg-white border-t flex justify-around items-center h-16 absolute bottom-0 w-full z-10">
+        <div @click="currentTab = 'home'" :class="currentTab === 'home' ? 'text-[#D4AF37]' : 'text-gray-400'" class="flex flex-col items-center cursor-pointer">
+          <span class="text-xl">🏠</span>
+          <span class="text-[10px] mt-1">首页</span>
+        </div>
+        <div @click="currentTab = 'cart'" :class="currentTab === 'cart' ? 'text-[#D4AF37]' : 'text-gray-400'" class="flex flex-col items-center cursor-pointer">
+          <span class="text-xl">🛒</span>
+          <span class="text-[10px] mt-1">购物车</span>
+        </div>
+        <div @click="currentTab = 'history'" :class="currentTab === 'history' ? 'text-[#D4AF37]' : 'text-gray-400'" class="flex flex-col items-center cursor-pointer">
+          <span class="text-xl">👣</span>
+          <span class="text-[10px] mt-1">足迹</span>
+        </div>
+    </div>
+
+    <!-- Reaction Toast/Modal -->
+    <transition name="slide-up">
+        <div v-if="showModal" class="absolute bottom-0 left-0 w-full z-50 p-4">
+          <div class="bg-[#1c1a17] text-[#e0e5f0] rounded-2xl p-5 shadow-2xl border border-[#D4AF37]/50 relative overflow-hidden">
+          <!-- Decorative background elements -->
+          <div class="absolute top-0 right-0 opacity-10 text-6xl transform translate-x-4 -translate-y-4">♠️</div>
+          
+          <div class="flex items-start gap-3 relative z-10">
+          <!-- Avatar Image -->
+          <div class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center shadow-inner border-2 border-[#fff8e1]">
+            <img :src="avatarUrl" alt="Aventurine" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1">
+          <div class="text-[#D4AF37] font-bold text-sm mb-1">砂金 Aventurine</div>
+          <div class="text-sm leading-relaxed">{{ currentReaction }}</div>
+          </div>
+          </div>
+          
+          <button @click="showModal = false" class="absolute top-2 right-2 text-gray-500 hover:text-white p-2">✕</button>
+          </div>
+        </div>
+    </transition>
+    
+    <!-- Modal Backdrop -->
+    <transition name="fade">
+        <div v-if="showModal" @click="showModal = false" class="absolute inset-0 bg-black/40 z-40"></div>
+    </transition>
+
+</div>
+
+<script>
+    const { createApp, ref, reactive } = Vue;
+
+    const app = createApp({
+        setup() {
+          const currentTab = ref('home');
+          const showModal = ref(false);
+          const currentReaction = ref('');
+          
+          // 更新为新的头像 URL
+          const avatarUrl = ref('https://meee.com.tw/T0r9Ug2');
+
+          // Data: Search History (Character Personality)
+          const searchHistory = [
+          { text: "如何快速花掉一百亿", reaction: "这只是个小目标，姐姐。比起存钱，让钱流动起来才是有趣的游戏，不是吗？" },
+          { text: "增高鞋垫 隐形 舒适", reaction: "……啧。谁查的？我不需要这种东西。这绝对是拉帝奥那个家伙趁我不注意留下的恶作剧。" },
+          { text: "猫眼石袖扣", reaction: "眼光不错。但这成色太次了，配不上我，更配不上送给你。" },
+          { text: "治疗失眠的偏方", reaction: "偏方？我有更好的建议。比如……一个温暖的怀抱，和一首只为你唱的摇篮曲？" },
+          { text: "茨冈尼亚传统挂毯", reaction: "（沉默了一瞬）……这种粗糙的工艺品，放在家里会破坏装修风格的。不过，如果你坚持的话，我可以让人去收购一批。" },
+          ];
+
+          // Data: Recommendations
+          const recommendations = [
+          { name: "P45级高管同款 骚包粉墨镜", price: "88,000", sales: "0", emoji: "🕶️", reaction: "这是非卖品。戴上它，世界会变成玫瑰色……或者，你可以直接透过我的眼睛看世界。" },
+          { name: "幸运硬币 (必定正面)", price: "9,999", sales: "1", emoji: "🪙", reaction: "作弊道具？哈，真正的赌徒不需要这种东西。我的幸运，本身就是一种天赋。" },
+          { name: "真理医生同款 石膏头雕", price: "50", sales: "999+", emoji: "🗿", reaction: "如果你买这个放在家里，我可能会忍不住想把它当靶子练飞镖。开玩笑的……大概？" },
+          { name: "纯金镶钻 宠物项圈", price: "120,000", sales: "12", emoji: "💎", reaction: "很漂亮，不是吗？……别用那种眼神看我，我只是觉得它很适合……某些不听话的小猫。" },
+          { name: "顶级鱼子酱 500g", price: "45,000", sales: "88", emoji: "🥫", reaction: "今晚的夜宵？可以。不过得配上那是最好的白兰地，还有……你。" },
+          { name: "《博弈论基础》", price: "35", sales: "20k", emoji: "📚", reaction: "书本上的知识是死的。想学博弈？我可以手把手教你，学费嘛……我们可以慢慢算。" },
+          { name: "防狼喷雾 (强效)", price: "128", sales: "5k", emoji: "💨", reaction: "你是想防谁？我吗？姐姐，这可太让我伤心了。我对你可是完全无害的……只要你乖乖听话。" },
+          { name: "全自动麻将机", price: "2,888", sales: "10k", emoji: "🀄", reaction: "国粹。什么时候陪我搓两把？输了的人，可是要接受惩罚的哦。" },
+          ];
+
+          // Data: Cart Items
+          const cartItems = [
+          { name: "匹诺康尼至尊VIP套房 (包年)", price: "888,888,888", emoji: "🏨", removeReaction: "这就移除了？别替我省钱，朋友。这点钱买你一年的好梦，再划算不过了。" },
+          { name: "女士高定晚礼服 (孔雀蓝)", price: "2,500,000", emoji: "👗", removeReaction: "不喜欢这个颜色？还是嫌它太露了？……好吧，我也觉得，这种美丽只给我一个人看就够了。" },
+          { name: "男士衬衫 (黑)", price: "15,000", emoji: "👔", removeReaction: "这可是我留给你的‘睡衣’。移除了它，你打算今晚穿什么睡？还是说……什么都不穿？" },
+          ];
+
+          const checkoutReaction = "付款成功。虽然是刷我的卡，但如果是为你买单，我很乐意。毕竟，你也是我的‘资产’之一，维护资产是必要的投入。";
+
+          // Data: Secret History (What Aventurine secretly browsed)
+          const historyItems = [
+          { name: "如何让猫咪更粘人", time: "03:14", emoji: "🐱", reaction: "……只是手滑点进去的。你平时太冷淡了，我只是想找点……科学依据。" },
+          { name: "情侣戒指定制 (刻字服务)", time: "02:45", emoji: "💍", reaction: "（耳根微红）这只是为了商业谈判时的伪装！对，伪装。……你想要什么样的刻字？" },
+          { name: "如果被喜欢的人当成弟弟怎么办", time: "01:20", emoji: "❓", reaction: "！！！……忘掉你刚才看到的。立刻。这是大数据推送的错误，绝对不是我搜的。" },
+          { name: "顶级安保系统 (防逃跑)", time: "00:05", emoji: "🔒", reaction: "别紧张，姐姐。这只是为了保护你的安全。外面的世界太危险了，只有在我身边，才是最安全的。" },
+          ];
+
+          const showReaction = (text) => {
+          currentReaction.value = text;
+          showModal.value = true;
+          
+          // Auto hide after 5 seconds
+          setTimeout(() => {
+          // showModal.value = false;
+          }, 5000);
+          };
+
+          return {
+          currentTab,
+          showModal,
+          currentReaction,
+          avatarUrl,
+          searchHistory,
+          recommendations,
+          cartItems,
+          checkoutReaction,
+          historyItems,
+          showReaction
+          };
+        }
+    });
+
+    app.mount('#app');
+</script>
+</body>
+</html>
